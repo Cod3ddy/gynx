@@ -7,14 +7,14 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/cod3ddy/mulonda/internal/config"
+	"github.com/cod3ddy/gynx/internal/config"
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 )
 
 var configCmd = &cobra.Command{
 	Use:   "config",
-	Short: "Manage Mulonda configuration",
+	Short: "Manage Gynx configuration",
 }
 
 var configShowCmd = &cobra.Command{

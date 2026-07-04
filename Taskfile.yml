@@ -1,9 +1,9 @@
 version: '3'
 
 vars:
-  BINARY: mulonda
+  BINARY: gynx
   BIN_DIR: ./bin
-  CONFIG_FILE: mulonda.yaml
+  CONFIG_FILE: gynx.yaml
   WATCHLIST_FILE: data/watchlist.yaml
   CLI_ARGS: ""
 
@@ -16,7 +16,7 @@ tasks:
       - task --list
 
   build:
-    desc: Build mulonda binary into ./bin
+    desc: Build gynx binary into ./bin
     vars:
       VERSION:
         sh: git describe --tags --always --dirty 2>/dev/null || echo "dev"
@@ -25,7 +25,7 @@ tasks:
       - go build -ldflags "-s -w -X main.version={{.VERSION}}" -o {{.BIN_DIR}}/{{.BINARY}} .
 
   run:
-    desc: Run mulonda with optional CLI_ARGS, e.g. task run CLI_ARGS="list"
+    desc: Run gynx with optional CLI_ARGS, e.g. task run CLI_ARGS="list"
     cmds:
       - go run . {{.CLI_ARGS}}
 

@@ -10,7 +10,7 @@ import (
 
 var uninstallCmd = &cobra.Command{
 	Use:   "uninstall",
-	Short: "Remove Mulonda shell aliases",
+	Short: "Remove Gynx shell aliases",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		shells := []string{"bash", "zsh", "fish"}
 		removed := []string{}
@@ -28,11 +28,11 @@ var uninstallCmd = &cobra.Command{
 		}
 
 		if len(removed) == 0 {
-			fmt.Println("No Mulonda aliases found.")
+			fmt.Println("No Gynx aliases found.")
 			return nil
 		}
 
-		fmt.Println("Mulonda aliases removed from:")
+		fmt.Println("Gynx aliases removed from:")
 		for _, f := range removed {
 			fmt.Printf("  %s\n", f)
 		}

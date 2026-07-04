@@ -11,7 +11,7 @@ participant "prompter.Confirm" as Prompt
 participant "executor.Command + cmd.Run" as Exec
 participant "OS Command" as OS
 
-User -> Main : run mulonda <cmd> <args>
+User -> Main : run gynx <cmd> <args>
 Main -> Root : Execute()
 Root -> Parse : parseGlobalFlags(os.Args[1:])
 Parse --> Root : configPath, watchlistPath, passthrough, err

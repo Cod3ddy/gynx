@@ -6,18 +6,18 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/cod3ddy/mulonda/internal/watchlist"
+	"github.com/cod3ddy/gynx/internal/watchlist"
 	"github.com/spf13/cobra"
 )
 
 const (
-	aliasBlockStart = "# >>> mulonda >>>"
-	aliasBlockEnd   = "# <<< mulonda <<<"
+	aliasBlockStart = "# >>> gynx >>>"
+	aliasBlockEnd   = "# <<< gynx <<<"
 )
 
 var installCmd = &cobra.Command{
 	Use:   "install",
-	Short: "Install Mulonda shell aliases",
+	Short: "Install Gynx shell aliases",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		shell := detectShell()
 		cmds := defaultWatchedCommands()
@@ -30,7 +30,7 @@ var installCmd = &cobra.Command{
 			}
 		}
 
-		fmt.Println("Mulonda aliases installed.")
+		fmt.Println("Gynx aliases installed.")
 		fmt.Println("Restart your shell or run:")
 		for _, f := range rcFiles {
 			fmt.Printf("  source %s\n", f)
@@ -60,7 +60,7 @@ func shellRCFiles(shell string) []string {
 	case "fish":
 		cfgDir, _ := os.UserConfigDir()
 
-		return []string{filepath.Join(cfgDir, "fish", "conf.d", "mulonda.fish")}
+		return []string{filepath.Join(cfgDir, "fish", "conf.d", "gynx.fish")}
 	default:
 		return []string{filepath.Join(home, ".bashrc")}
 	}
@@ -79,9 +79,9 @@ func buildAliasBlock(shell string, cmds []string) string {
 	sb.WriteString(aliasBlockStart + "\n")
 	for _, c := range cmds {
 		if shell == "fish" {
-			fmt.Fprintf(&sb, "alias %s \"mulonda %s\"\n", c, c)
+			fmt.Fprintf(&sb, "alias %s \"gynx %s\"\n", c, c)
 		} else {
-			fmt.Fprintf(&sb, "alias %s=\"mulonda %s\"\n", c, c)
+			fmt.Fprintf(&sb, "alias %s=\"gynx %s\"\n", c, c)
 		}
 	}
 	sb.WriteString(aliasBlockEnd + "\n")

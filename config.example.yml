@@ -1,4 +1,4 @@
-# Example Mulonda config
+# Example Gynx config
 timeout_seconds: 30
 
 non_interactive:

@@ -15,19 +15,19 @@ type FileConfig struct {
 	WatchlistDirectory string `mapstructure:"watchlist_dir"`
 }
 
-func mulondaConfigDir() string {
+func gynxConfigDir() string {
 	dir, err := os.UserConfigDir()
 	if err != nil {
 		home, _ := os.UserHomeDir()
 		dir = filepath.Join(home, ".config")
 	}
-	return filepath.Join(dir, "mulonda")
+	return filepath.Join(dir, "gynx")
 }
 
 func computeDefaultConfigPath() string {
-	return filepath.Join(mulondaConfigDir(), "config.yaml")
+	return filepath.Join(gynxConfigDir(), "config.yaml")
 }
 
 func computeDefaultWatchlistPath() string {
-	return filepath.Join(mulondaConfigDir(), "watchlist.yaml")
+	return filepath.Join(gynxConfigDir(), "watchlist.yaml")
 }

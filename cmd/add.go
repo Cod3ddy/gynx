@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/cod3ddy/mulonda/internal/watchlist"
+	"github.com/cod3ddy/gynx/internal/watchlist"
 	"github.com/spf13/cobra"
 )
 
@@ -37,7 +37,7 @@ var addCmd = &cobra.Command{
 		}
 
 		// This is somewhat backward-compatible, for instance when now you run
-		// `mulonda add chmod 777` => args_match: ["777"].
+		// `gynx add chmod 777` => args_match: ["777"].
 		if matches := cleaned(addArgsMatch); len(matches) > 0 {
 			rule.ArgsMatch = matches
 		} else if len(args) > 1 {

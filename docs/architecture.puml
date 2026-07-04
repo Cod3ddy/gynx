@@ -5,10 +5,10 @@ skinparam packageStyle rectangle
 actor User
 
 rectangle "Shell Environment" {
-  component "Shell Alias\nrm -> mulonda rm" as ShellAlias
+  component "Shell Alias\nrm -> gynx rm" as ShellAlias
 }
 
-package "Mulonda Binary" {
+package "Gynx Binary" {
   component "main.go\ncmd.Execute()" as Main
 
   package "cmd" {
@@ -29,7 +29,7 @@ component "OS Process Execution\n(PATH + binary resolution)" as OSExec
 component "External Command\n(rm/chmod/mv/cp/...)" as External
 
 User --> ShellAlias : types command
-ShellAlias --> Main : invokes mulonda
+ShellAlias --> Main : invokes gynx
 Main --> Root : route execution
 
 Root --> Mgmt : if management subcommand

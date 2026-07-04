@@ -3,7 +3,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/cod3ddy/mulonda/internal/watchlist"
+	"github.com/cod3ddy/gynx/internal/watchlist"
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 )

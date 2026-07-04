@@ -5,9 +5,9 @@ skinparam packageStyle rectangle
 actor User
 actor "Non-Interactive Runner\n(CI/Script)" as Runner
 
-rectangle "Mulonda" {
+rectangle "Gynx" {
   usecase "Run Management Command\n(list/add/config/install/uninstall)" as UC1
-  usecase "Proxy External Command\n(mulonda <cmd> <args>)" as UC2
+  usecase "Proxy External Command\n(gynx <cmd> <args>)" as UC2
   usecase "Parse Global Flags\n(--config, --watchlist)" as UC3
   usecase "Load Config" as UC4
   usecase "Load Watchlist" as UC5

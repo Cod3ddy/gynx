@@ -1,12 +1,12 @@
-# Mulonda Core Logic Diagrams
+# Gynx Core Logic Diagrams
 
-This directory contains PlantUML source files documenting Mulonda's current core proxy/intercept behavior.
+This directory contains PlantUML source files documenting Gynx's current core proxy/intercept behavior.
 
 ## Diagrams
 
 - `architecture.puml` - High-level component architecture and module boundaries.
 - `use-case.puml` - Primary user/system use cases for command guarding.
-- `activity-core-flow.puml` - Core runtime decision flow for `mulonda <command> ...`.
+- `activity-core-flow.puml` - Core runtime decision flow for `gynx <command> ...`.
 - `sequence-core-flow.puml` - Detailed interaction timeline for proxy execution.
 - `class-diagram.puml` - Static structure of key types and functions involved in core logic.
 

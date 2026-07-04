@@ -7,7 +7,7 @@ import (
 	"github.com/spf13/viper"
 )
 
-// Config stores user preferences for Mulonda behavior.
+// Config stores user preferences for Gynx behavior.
 type Config struct {
 	TimeoutSeconds int                  `mapstructure:"timeout_seconds"`
 	NonInteractive NonInteractiveConfig `mapstructure:"non_interactive"`
@@ -38,7 +38,7 @@ func Load(path string) (Config, error) {
 	if path != "" {
 		v.SetConfigFile(path)
 	} else {
-		v.SetConfigName("mulonda")
+		v.SetConfigName("gynx")
 		v.AddConfigPath(".")
 	}
 

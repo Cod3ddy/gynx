@@ -3,7 +3,7 @@ package matcher
 import (
 	"strings"
 
-	"github.com/cod3ddy/mulonda/internal/watchlist"
+	"github.com/cod3ddy/gynx/internal/watchlist"
 )
 
 // IsWatchedCommand reports whether command should trigger confirmation.

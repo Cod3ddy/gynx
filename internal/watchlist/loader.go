@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cod3ddy/mulonda/internal/config"
+	"github.com/cod3ddy/gynx/internal/config"
 	"github.com/spf13/viper"
 )
 

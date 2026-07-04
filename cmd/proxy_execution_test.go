@@ -8,8 +8,8 @@ import (
 	"os/exec"
 	"testing"
 
-	"github.com/cod3ddy/mulonda/internal/config"
-	"github.com/cod3ddy/mulonda/internal/watchlist"
+	"github.com/cod3ddy/gynx/internal/config"
+	"github.com/cod3ddy/gynx/internal/watchlist"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -205,7 +205,7 @@ func TestExecuteProxy_BlankWarningUsesFallbackAndFormatsZeroArgsPrompt(t *testin
 	err := executeProxy("ignored", "ignored", []string{"danger"})
 	require.NoError(t, err)
 	assert.Contains(t, gotPrompt, "warning: Watched command requires confirmation")
-	assert.Contains(t, gotPrompt, "mulonda: danger\nwarning:")
+	assert.Contains(t, gotPrompt, "gynx: danger\nwarning:")
 	assert.NotContains(t, gotPrompt, "danger \nwarning:")
 }
 
@@ -255,7 +255,7 @@ func TestExecuteProxy_ForwardsStdIOToCommand(t *testing.T) {
 		os.Stderr = origStderr
 	})
 
-	inFile, err := os.CreateTemp("", "mulonda-stdin-*")
+	inFile, err := os.CreateTemp("", "gynx-stdin-*")
 	require.NoError(t, err)
 	t.Cleanup(func() {
 		_ = os.Remove(inFile.Name())

@@ -2,4 +2,4 @@
 set -euo pipefail
 
 # TODO implement alias injection
-echo "mulonda install - not yet implamented!"
+echo "gynx install - not yet implamented!"

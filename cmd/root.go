@@ -7,19 +7,19 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cod3ddy/mulonda/internal/config"
-	"github.com/cod3ddy/mulonda/internal/executor"
-	"github.com/cod3ddy/mulonda/internal/matcher"
-	"github.com/cod3ddy/mulonda/internal/prompter"
-	"github.com/cod3ddy/mulonda/internal/watchlist"
+	"github.com/cod3ddy/gynx/internal/config"
+	"github.com/cod3ddy/gynx/internal/executor"
+	"github.com/cod3ddy/gynx/internal/matcher"
+	"github.com/cod3ddy/gynx/internal/prompter"
+	"github.com/cod3ddy/gynx/internal/watchlist"
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 )
 
 var rootCmd = &cobra.Command{
-	Use:   "mulonda",
+	Use:   "gynx",
 	Short: "Guard dangerous shell commands with a confirmation prompt",
-	Long: `Mulonda is a lightweight CLI that proxies selected shell commands
+	Long: `Gynx is a lightweight CLI that proxies selected shell commands
 and asks for confirmation before potentially destructive operations.`,
 }
 
@@ -86,7 +86,7 @@ func executeProxy(configPath, watchlistPath string, args []string) error {
 			if len(commandArgs) > 0 {
 				fullCommand = fmt.Sprintf("%s %s", command, strings.Join(commandArgs, " "))
 			}
-			message := fmt.Sprintf("mulonda: %s\nwarning: %s\nProceed?", fullCommand, warning)
+			message := fmt.Sprintf("gynx: %s\nwarning: %s\nProceed?", fullCommand, warning)
 			if !confirmPromptFn(strings.TrimSpace(message)) {
 				return fmt.Errorf("aborted: command not executed")
 			}

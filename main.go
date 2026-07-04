@@ -1,6 +1,6 @@
 package main
 
-import "github.com/cod3ddy/mulonda/cmd"
+import "github.com/cod3ddy/gynx/cmd"
 
 var version = "dev"
 

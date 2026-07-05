@@ -6,9 +6,11 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"strings"
 	"testing"
 
 	"github.com/cod3ddy/gynx/internal/config"
+	"github.com/cod3ddy/gynx/internal/diffpreview"
 	"github.com/cod3ddy/gynx/internal/watchlist"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -18,6 +20,7 @@ func resetProxyHooks(t *testing.T) {
 	origLoadConfig := loadConfigFn
 	origLoadWatchlist := loadWatchlistFn
 	origMatch := matchRuleFn
+	origDiffPreview := diffPreviewFn
 	origConfirm := confirmPromptFn
 	origCommandFactory := commandFactoryFn
 	origInteractive := isInteractiveFn
@@ -26,6 +29,7 @@ func resetProxyHooks(t *testing.T) {
 		loadConfigFn = origLoadConfig
 		loadWatchlistFn = origLoadWatchlist
 		matchRuleFn = origMatch
+		diffPreviewFn = origDiffPreview
 		confirmPromptFn = origConfirm
 		commandFactoryFn = origCommandFactory
 		isInteractiveFn = origInteractive
@@ -283,4 +287,115 @@ func TestExecuteProxy_ForwardsStdIOToCommand(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, "proxy-stdio\n", string(outBytes))
+}
+
+func TestExecuteProxy_PreviewApplicableIncludedInPrompt(t *testing.T) {
+	resetProxyHooks(t)
+
+	loadConfigFn = func(path string) (config.Config, error) {
+		return config.Default(), nil
+	}
+
+	loadWatchlistFn = func(path string) ([]watchlist.Rule, error) {
+		return []watchlist.Rule{{Command: "cp", Warning: "Copy can overwrite existing files"}}, nil
+	}
+
+	matchRuleFn = func(command string, args []string, rules []watchlist.Rule) (watchlist.Rule, bool) {
+		return watchlist.Rule{Command: "cp", Warning: "Copy can overwrite existing files"}, true
+	}
+
+	isInteractiveFn = func() bool { return true }
+	diffPreviewFn = func(command string, args []string) diffpreview.Result {
+		return diffpreview.Result{Applicable: true, Text: "--- dest\n+++ src\n@@ -1 +1 @@\n-old\n+new"}
+	}
+
+	var gotPrompt string
+	confirmPromptFn = func(message string) bool {
+		gotPrompt = message
+		return true
+	}
+
+	commandFactoryFn = func(ctx context.Context, name string, args ...string) *exec.Cmd {
+		return exec.Command("bash", "-lc", "true")
+	}
+
+	err := executeProxy("ignored", "ignored", []string{"cp", "src", "dest"})
+	require.NoError(t, err)
+
+	warnIdx := strings.Index(gotPrompt, "warning:")
+	diffIdx := strings.Index(gotPrompt, "--- dest")
+	proceedIdx := strings.Index(gotPrompt, "Proceed?")
+	require.True(t, warnIdx >= 0 && diffIdx >= 0 && proceedIdx >= 0)
+	assert.True(t, warnIdx < diffIdx && diffIdx < proceedIdx)
+}
+
+func TestExecuteProxy_PreviewNotApplicable_MessageUnchanged(t *testing.T) {
+	resetProxyHooks(t)
+
+	loadConfigFn = func(path string) (config.Config, error) {
+		return config.Default(), nil
+	}
+	loadWatchlistFn = func(path string) ([]watchlist.Rule, error) {
+		return []watchlist.Rule{{Command: "cp", Warning: "Copy can overwrite existing files"}}, nil
+	}
+	matchRuleFn = func(command string, args []string, rules []watchlist.Rule) (watchlist.Rule, bool) {
+		return watchlist.Rule{Command: "cp", Warning: "Copy can overwrite existing files"}, true
+	}
+	isInteractiveFn = func() bool { return true }
+	diffPreviewFn = func(command string, args []string) diffpreview.Result {
+		return diffpreview.Result{}
+	}
+
+	var gotPrompt string
+	confirmPromptFn = func(message string) bool {
+		gotPrompt = message
+		return true
+	}
+
+	commandFactoryFn = func(ctx context.Context, name string, args ...string) *exec.Cmd {
+		return exec.Command("bash", "-lc", "true")
+	}
+
+	err := executeProxy("ignored", "ignored", []string{"cp", "src", "dest"})
+	require.NoError(t, err)
+	assert.Equal(t, "gynx: cp src dest\nwarning: Copy can overwrite existing files\nProceed?", gotPrompt)
+}
+
+func TestExecuteProxy_RealDiffPreviewWiring_CpOverwritesExistingFile(t *testing.T) {
+	resetProxyHooks(t)
+
+	dir := t.TempDir()
+	dest := dir + "/dest.txt"
+	src := dir + "/src.txt"
+	require.NoError(t, os.WriteFile(dest, []byte("old content\n"), 0o644))
+	require.NoError(t, os.WriteFile(src, []byte("new content\n"), 0o644))
+
+	loadConfigFn = func(path string) (config.Config, error) {
+		return config.Default(), nil
+	}
+	loadWatchlistFn = func(path string) ([]watchlist.Rule, error) {
+		return []watchlist.Rule{{Command: "cp", Warning: "Copy can overwrite existing files"}}, nil
+	}
+	matchRuleFn = func(command string, args []string, rules []watchlist.Rule) (watchlist.Rule, bool) {
+		return watchlist.Rule{Command: "cp", Warning: "Copy can overwrite existing files"}, true
+	}
+	isInteractiveFn = func() bool { return true }
+
+	var gotPrompt string
+	confirmPromptFn = func(message string) bool {
+		gotPrompt = message
+		return true
+	}
+	commandFactoryFn = func(ctx context.Context, name string, args ...string) *exec.Cmd {
+		return exec.Command(name, args...)
+	}
+
+	err := executeProxy("ignored", "ignored", []string{"cp", src, dest})
+	require.NoError(t, err)
+	assert.Contains(t, gotPrompt, "-old content")
+	assert.Contains(t, gotPrompt, "+new content")
+
+	gotContent, err := os.ReadFile(dest)
+	require.NoError(t, err)
+	assert.Equal(t, "new content\n", string(gotContent))
 }

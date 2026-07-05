@@ -32,14 +32,20 @@ touch /tmp/demo-file
 go run . chmod 777 /tmp/demo-file
 ```
 
-You'll get:
+You'll get an interactive confirmation prompt:
+
 ```
-gynx: chmod 777 /tmp/demo-file
-warning: Setting world-writable permissions
-Proceed? [y/N]: y
+╭──────────────────────────────────────────╮
+│ gynx: chmod 777 /tmp/demo-file            │
+│ warning: Setting world-writable permissions │
+│ Proceed?                                  │
+╰──────────────────────────────────────────╯
+y/enter: proceed   n/esc/ctrl+c: abort   ↑/↓: scroll
 ```
 
-the output for `y` ofcourse will just be whatever cmd result that binary that went through gives you, but for the `N` option, you'll be presented this:
+For `cp`/`mv` commands that would overwrite an existing file, gynx shows a unified diff of what's about to change right inside that same prompt before you decide.
+
+Pressing `y`/enter runs the real command and streams its normal output; pressing `n`/esc/ctrl+c aborts:
 
 ```
 aborted: command not executed
@@ -83,7 +89,6 @@ gynx uninstall        # remove all aliases
 - Community watchlist presets (Docker, Kubernetes, database tooling)
 - Dry-run mode &mdash; show what would be intercepted without prompting
 - Audit log &mdash; keep a record of intercepted commands
-- If it's cp or overwriting a file, show them diffs? or ask them if they meant to rewrite file `x` to `y` 
 
 
 Please be reminded, this is still in development, you might sometimes not get the desired outcome.

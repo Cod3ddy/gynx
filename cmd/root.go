@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/cod3ddy/gynx/internal/config"
+	"github.com/cod3ddy/gynx/internal/diffpreview"
 	"github.com/cod3ddy/gynx/internal/executor"
 	"github.com/cod3ddy/gynx/internal/matcher"
 	"github.com/cod3ddy/gynx/internal/prompter"
@@ -30,6 +31,7 @@ var (
 	loadConfigFn     = config.Load
 	loadWatchlistFn  = watchlist.Load
 	matchRuleFn      = matcher.MatchRule
+	diffPreviewFn    = diffpreview.Build
 	confirmPromptFn  = prompter.Confirm
 	commandFactoryFn = executor.Command
 	isInteractiveFn  = isInteractiveSession
@@ -83,13 +85,22 @@ func executeProxy(configPath, watchlistPath string, args []string) error {
 
 		if isInteractiveFn() {
 			fullCommand := command
+
 			if len(commandArgs) > 0 {
 				fullCommand = fmt.Sprintf("%s %s", command, strings.Join(commandArgs, " "))
 			}
-			message := fmt.Sprintf("gynx: %s\nwarning: %s\nProceed?", fullCommand, warning)
+
+			message := fmt.Sprintf("gynx: %s\nwarning: %s", fullCommand, warning)
+			if preview := diffPreviewFn(command, commandArgs); preview.Applicable {
+				message = fmt.Sprintf("%s\n\n%s\n\nProceed?", message, preview.Text)
+			} else {
+				message = fmt.Sprintf("%s\nProceed?", message)
+			}
+
 			if !confirmPromptFn(strings.TrimSpace(message)) {
 				return fmt.Errorf("aborted: command not executed")
 			}
+
 		} else if !cfg.NonInteractive.Passthrough {
 			return fmt.Errorf("blocked in non-interactive mode: %s", command)
 		}

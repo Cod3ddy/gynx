@@ -35,11 +35,11 @@ go run . chmod 777 /tmp/demo-file
 You'll get an interactive confirmation prompt:
 
 ```
-╭──────────────────────────────────────────╮
-│ gynx: chmod 777 /tmp/demo-file            │
+╭ --------------------------------------------╮
+│ gynx: chmod 777 /tmp/demo-file              │
 │ warning: Setting world-writable permissions │
-│ Proceed?                                  │
-╰──────────────────────────────────────────╯
+│ Proceed?                                    │
+╰---------------------------------------------╯
 y/enter: proceed   n/esc/ctrl+c: abort   ↑/↓: scroll
 ```
 

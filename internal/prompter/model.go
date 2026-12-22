@@ -75,10 +75,10 @@ func (m confirmModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case tea.KeyMsg:
 		switch msg.String() {
-		case "y", "Y", "enter":
+		case "y", "Y":
 			m.confirmed, m.quitting = true, true
 			return m, tea.Quit
-		case "n", "N", "esc", "ctrl+c":
+		case "n", "N", "enter", "esc", "ctrl+c":
 			m.confirmed, m.quitting = false, true
 			return m, tea.Quit
 		default:
@@ -102,7 +102,7 @@ func (m confirmModel) View() string {
 
 	parts = append(parts, centered.Render(proceedStyle.Render(m.footer)))
 
-	hint := "y/enter: proceed   n/esc/ctrl+c: abort   ↑/↓: scroll"
+	hint := "y: proceed   n/enter/esc/ctrl+c: abort   ↑/↓: scroll"
 	if m.viewport.TotalLineCount() > m.viewport.Height {
 		hint = fmt.Sprintf("%s   (%.0f%%)", hint, m.viewport.ScrollPercent()*100)
 	}

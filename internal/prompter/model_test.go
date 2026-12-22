@@ -26,14 +26,21 @@ func TestConfirmModel_YKeyConfirmsAndQuits(t *testing.T) {
 	require.True(t, isQuitCmd(cmd))
 }
 
-func TestConfirmModel_EnterKeyConfirmsAndQuits(t *testing.T) {
+func TestConfirmModel_EnterKeyAbortsAndQuits(t *testing.T) {
 	m := newConfirmModel("hello")
 
 	updated, cmd := m.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	cm := updated.(confirmModel)
 
-	assert.True(t, cm.confirmed)
+	assert.False(t, cm.confirmed)
 	require.True(t, isQuitCmd(cmd))
+}
+
+func TestConfirmModel_View_HintMatchesKeys(t *testing.T) {
+	view := newConfirmModel("gynx: danger\nwarning: be careful\nProceed?").View()
+
+	assert.Contains(t, view, "y: proceed")
+	assert.Contains(t, view, "n/enter/esc/ctrl+c: abort")
 }
 
 func TestConfirmModel_NKeyAbortsAndQuits(t *testing.T) {

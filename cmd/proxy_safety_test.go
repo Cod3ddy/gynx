@@ -1,7 +1,9 @@
 package cmd
 
 import (
+	"context"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"testing"
 
@@ -58,4 +60,41 @@ func TestExecuteProxy_RecursiveDeleteAlwaysAsks(t *testing.T) {
 			assert.DirExists(t, dir)
 		})
 	}
+}
+
+func TestExecuteProxy_TimeLimitOnlyAppliesWhenConfigured(t *testing.T) {
+	testCases := []struct {
+		name         string
+		config       string
+		wantDeadline bool
+	}{
+		{name: "not configured", config: "", wantDeadline: false},
+		{name: "configured", config: "timeout_seconds: 60\n", wantDeadline: true},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			resetProxyHooks(t)
+			configPath, watchlistPath := writeProxyConfig(t, tc.config)
+
+			hasDeadline := false
+			createCommand := commandFactoryFn
+			commandFactoryFn = func(ctx context.Context, name string, args ...string) *exec.Cmd {
+				_, hasDeadline = ctx.Deadline()
+				return createCommand(ctx, name, args...)
+			}
+
+			require.NoError(t, executeProxy(configPath, watchlistPath, []string{"true"}))
+			assert.Equal(t, tc.wantDeadline, hasDeadline)
+		})
+	}
+}
+
+func TestExecuteProxy_ConfiguredTimeLimitStopsCommand(t *testing.T) {
+	resetProxyHooks(t)
+	configPath, watchlistPath := writeProxyConfig(t, "timeout_seconds: 1\n")
+
+	err := executeProxy(configPath, watchlistPath, []string{"sleep", "10"})
+
+	require.ErrorContains(t, err, "signal: killed")
 }

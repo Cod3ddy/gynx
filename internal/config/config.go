@@ -20,7 +20,7 @@ type NonInteractiveConfig struct {
 
 // Default returns sane defaults for first run.
 func Default() Config {
-	cfg := Config{TimeoutSeconds: 30}
+	cfg := Config{}
 	cfg.NonInteractive.Passthrough = true
 	cfg.Files = &FileConfig{WatchlistDirectory: DefaultWatchlistPath}
 	return cfg

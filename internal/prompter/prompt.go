@@ -5,11 +5,15 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/cod3ddy/gynx/internal/visibletext"
 )
 
 // Confirm asks for interactive consent via a Bubble Tea prompt, falling back
 // to a plain-text y/N prompt if the TUI fails to initialize.
 func Confirm(message string) bool {
+	message = visibletext.EscapeBlock(message)
+
 	if confirmed, err := runTUIConfirmFn(message); err == nil {
 		return confirmed
 	}

@@ -4,13 +4,17 @@ import (
 	"bytes"
 	"fmt"
 	"os"
+	"path/filepath"
+	"strings"
 
+	"github.com/cod3ddy/gynx/internal/visibletext"
 	"github.com/pmezard/go-difflib/difflib"
 )
 
 const (
 	maxDiffBytes     = 512 * 1024 // per file read cap
-	binarySniffBytes = 8000       // bytes scanned for a NUL byte, mirrors git's binary deetection heuristic
+	maxDiffLines     = 5000
+	binarySniffBytes = 8000 // bytes scanned for a NUL byte, mirrors git's binary deetection heuristic
 )
 
 type Result struct {
@@ -28,26 +32,33 @@ func Build(command string, args []string) Result {
 		return Result{}
 	}
 
+	if changesDestination(args) {
+		return Result{}
+	}
+
 	src, dest, ok := extractSrcDest(args)
 	if !ok {
 		return Result{}
 	}
 
 	destInfo, err := os.Stat(dest)
-	if err != nil || destInfo.IsDir() {
+	if err == nil && destInfo.IsDir() {
+		dest = filepath.Join(dest, filepath.Base(src))
+		destInfo, err = os.Stat(dest)
+	}
+	if err != nil || !destInfo.Mode().IsRegular() {
 		return Result{}
 	}
 
 	srcInfo, err := os.Stat(src)
-	if err != nil || srcInfo.IsDir() {
+	if err != nil || !srcInfo.Mode().IsRegular() {
 		return Result{}
 	}
 
+	srcName, destName := visibletext.EscapeLine(src), visibletext.EscapeLine(dest)
+
 	if destInfo.Size() > maxDiffBytes || srcInfo.Size() > maxDiffBytes {
-		return Result{
-			Applicable: true,
-			Text:       fmt.Sprintf("%s will overwrite %s (file too large to preview)", src, dest),
-		}
+		return tooLargeResult(srcName, destName)
 	}
 
 	destBytes, err := os.ReadFile(dest)
@@ -62,32 +73,65 @@ func Build(command string, args []string) Result {
 	if bytes.Equal(destBytes, srcBytes) {
 		return Result{
 			Applicable: true,
-			Text:       fmt.Sprintf("no differences: %s already matches %s", dest, src),
+			Text:       fmt.Sprintf("no differences: %s already matches %s", destName, srcName),
 		}
 	}
 
 	if isBinary(destBytes) || isBinary(srcBytes) {
 		return Result{
 			Applicable: true,
-			Text:       fmt.Sprintf("this will overwrite %s with %s (binary file, no diff available)", dest, src),
+			Text:       fmt.Sprintf("this will overwrite %s with %s (binary file, no diff available)", destName, srcName),
 		}
+	}
+
+	if countLines(destBytes) > maxDiffLines || countLines(srcBytes) > maxDiffLines {
+		return tooLargeResult(srcName, destName)
 	}
 
 	diffText, err := difflib.GetUnifiedDiffString(difflib.UnifiedDiff{
 		A:        difflib.SplitLines(string(destBytes)),
 		B:        difflib.SplitLines(string(srcBytes)),
-		FromFile: dest,
-		ToFile:   src,
+		FromFile: destName,
+		ToFile:   srcName,
 		Context:  3,
 	})
 	if err != nil || diffText == "" {
 		return Result{
 			Applicable: true,
-			Text:       fmt.Sprintf("no differences: %s already matches %s", dest, src),
+			Text:       fmt.Sprintf("no differences: %s already matches %s", destName, srcName),
 		}
 	}
 
 	return Result{Applicable: true, Text: diffText}
+}
+
+func changesDestination(args []string) bool {
+	for _, arg := range args {
+		if arg == "--" {
+			return false
+		}
+
+		if arg == "--parents" || strings.HasPrefix(arg, "--target-directory") {
+			return true
+		}
+
+		isShortFlagGroup := strings.HasPrefix(arg, "-") && !strings.HasPrefix(arg, "--")
+		if isShortFlagGroup && strings.Contains(arg, "t") {
+			return true
+		}
+	}
+	return false
+}
+
+func tooLargeResult(src, dest string) Result {
+	return Result{
+		Applicable: true,
+		Text:       fmt.Sprintf("%s will overwrite %s (file too large to preview)", src, dest),
+	}
+}
+
+func countLines(content []byte) int {
+	return bytes.Count(content, []byte("\n"))
 }
 
 // extractSrcDest pulls the final two positional (non-flag) arguments out of

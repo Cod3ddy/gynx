@@ -1,5 +1,5 @@
 # Example Gynx config
-timeout_seconds: 30
+timeout_seconds: 0
 
 non_interactive:
   passthrough: true

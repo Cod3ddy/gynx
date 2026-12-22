@@ -3,7 +3,10 @@ rules:
       flags_contain:
         - -rf
         - -r
+        - -R
         - -f
+        - --recursive
+        - --force
       min_args: 2
       warning: 'Recursive delete: {{file_count}} files'
     - command: chmod

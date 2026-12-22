@@ -12,6 +12,7 @@ import (
 	"github.com/cod3ddy/gynx/internal/executor"
 	"github.com/cod3ddy/gynx/internal/matcher"
 	"github.com/cod3ddy/gynx/internal/prompter"
+	"github.com/cod3ddy/gynx/internal/visibletext"
 	"github.com/cod3ddy/gynx/internal/watchlist"
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
@@ -90,7 +91,7 @@ func executeProxy(configPath, watchlistPath string, args []string) error {
 				fullCommand = fmt.Sprintf("%s %s", command, strings.Join(commandArgs, " "))
 			}
 
-			message := fmt.Sprintf("gynx: %s\nwarning: %s", fullCommand, warning)
+			message := fmt.Sprintf("gynx: %s\nwarning: %s", visibletext.EscapeLine(fullCommand), warning)
 			if preview := diffPreviewFn(command, commandArgs); preview.Applicable {
 				message = fmt.Sprintf("%s\n\n%s\n\nProceed?", message, preview.Text)
 			} else {

@@ -40,12 +40,12 @@ You'll get an interactive confirmation prompt:
 │ warning: Setting world-writable permissions │
 │ Proceed?                                    │
 ╰---------------------------------------------╯
-y/enter: proceed   n/esc/ctrl+c: abort   ↑/↓: scroll
+y: proceed   n/enter/esc/ctrl+c: abort   ↑/↓: scroll
 ```
 
 For `cp`/`mv` commands that would overwrite an existing file, gynx shows a unified diff of what's about to change right inside that same prompt before you decide.
 
-Pressing `y`/enter runs the real command and streams its normal output; pressing `n`/esc/ctrl+c aborts:
+Pressing `y` runs the real command and streams its normal output; pressing `n`/enter/esc/ctrl+c aborts:
 
 ```
 aborted: command not executed

@@ -94,7 +94,7 @@ func TestConfirmModel_WindowSizeMsgCapsBoxWidthAndCentersOnLargeTerminal(t *test
 }
 
 func TestConfirmModel_SmallWindowShrinksBoxAndClampsMinimums(t *testing.T) {
-	m := newConfirmModel("hello")
+	m := newConfirmModel("gynx: cp a b\nwarning: Copy can overwrite existing files\n\n-old\n+new\n\nProceed?")
 
 	updated, _ := m.Update(tea.WindowSizeMsg{Width: 40, Height: 10})
 	cm := updated.(confirmModel)

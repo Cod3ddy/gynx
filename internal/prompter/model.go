@@ -15,7 +15,8 @@ const (
 	confirmMaxBoxWidth       = 96
 	confirmMinBoxWidth       = 40
 	boxChromeWidth           = 6
-	confirmChromeLines       = 10
+	boxBorderWidth           = 2
+	longCommandBoxWidths     = 2
 )
 
 var (
@@ -39,15 +40,20 @@ type confirmModel struct {
 	termHeight int
 	confirmed  bool
 	quitting   bool
+	compact    bool
 }
 
 func newConfirmModel(message string) confirmModel {
 	header, body, footer := splitPrompt(message)
 
-	vp := viewport.New(confirmMaxBoxWidth-boxChromeWidth, confirmViewportHeight)
-	vp.SetContent(colorizeBody(body))
-
-	return confirmModel{header: header, body: body, footer: footer, viewport: vp}
+	m := confirmModel{
+		header:   header,
+		body:     strings.ReplaceAll(body, "\t", "    "),
+		footer:   footer,
+		viewport: viewport.New(confirmMaxBoxWidth-boxChromeWidth, confirmViewportHeight),
+	}
+	m.viewport.SetContent(m.previewContent())
+	return m
 }
 
 func (m confirmModel) Init() tea.Cmd { return nil }
@@ -55,24 +61,7 @@ func (m confirmModel) Init() tea.Cmd { return nil }
 func (m confirmModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
-		m.termWidth, m.termHeight = msg.Width, msg.Height
-
-		boxWidth := confirmMaxBoxWidth
-		if avail := msg.Width - 4; avail < boxWidth {
-			boxWidth = avail
-		}
-		if boxWidth < confirmMinBoxWidth {
-			boxWidth = confirmMinBoxWidth
-		}
-		m.viewport.Width = boxWidth - boxChromeWidth
-
-		switch h := msg.Height - confirmChromeLines; {
-		case h < confirmMinViewportHeight:
-			m.viewport.Height = confirmMinViewportHeight
-		case h < confirmViewportHeight:
-			m.viewport.Height = h
-		}
-		return m, nil
+		return m.resized(msg.Width, msg.Height), nil
 	case tea.KeyMsg:
 		switch msg.String() {
 		case "y", "Y":
@@ -90,14 +79,53 @@ func (m confirmModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+func (m confirmModel) resized(termWidth, termHeight int) confirmModel {
+	m.termWidth, m.termHeight = termWidth, termHeight
+
+	boxWidth := max(confirmMinBoxWidth, min(confirmMaxBoxWidth, termWidth-4))
+	m.viewport.Width = boxWidth - boxChromeWidth
+	m.viewport.SetContent(m.previewContent())
+
+	m.compact = false
+	availableHeight := m.availablePreviewHeight()
+	if availableHeight < confirmMinViewportHeight {
+		m.compact = true
+		availableHeight = m.availablePreviewHeight()
+	}
+
+	m.viewport.Height = max(confirmMinViewportHeight, min(confirmViewportHeight, availableHeight))
+	return m
+}
+
+func (m confirmModel) availablePreviewHeight() int {
+	m.viewport.Height = confirmMinViewportHeight
+	m.viewport.GotoBottom()
+	heightAroundPreview := lipgloss.Height(m.promptContent()) - m.viewport.Height
+	return m.termHeight - heightAroundPreview
+}
+
 func (m confirmModel) View() string {
-	boxWidth := m.viewport.Width + boxChromeWidth
-	centered := lipgloss.NewStyle().Width(boxWidth).Align(lipgloss.Center)
+	content := m.promptContent()
 
-	parts := []string{centered.Render(colorizeHeader(m.header))}
+	if m.termWidth > 0 && m.termHeight > 0 {
+		return lipgloss.Place(m.termWidth, m.termHeight, lipgloss.Center, lipgloss.Center, content)
+	}
+	return content
+}
 
-	if strings.TrimSpace(m.body) != "" {
-		parts = append(parts, boxStyle.Width(m.viewport.Width).Render(m.viewport.View()))
+func (m confirmModel) promptContent() string {
+	centered := lipgloss.NewStyle().Width(m.boxWidth()).Align(lipgloss.Center)
+	box := boxStyle.Width(m.boxWidth() - boxBorderWidth)
+	separator := "\n\n"
+	if m.compact {
+		box = box.Padding(0, 2)
+		separator = "\n"
+	}
+
+	parts := []string{centered.Render(colorizeHeader(m.shortHeader()))}
+
+	if m.hasPreview() {
+		parts = append(parts, box.Render(m.viewport.View()))
 	}
 
 	parts = append(parts, centered.Render(proceedStyle.Render(m.footer)))
@@ -108,12 +136,50 @@ func (m confirmModel) View() string {
 	}
 	parts = append(parts, centered.Render(hintStyle.Render(hint)))
 
-	content := strings.Join(parts, "\n\n")
+	return strings.Join(parts, separator)
+}
 
-	if m.termWidth > 0 && m.termHeight > 0 {
-		return lipgloss.Place(m.termWidth, m.termHeight, lipgloss.Center, lipgloss.Center, content)
+func (m confirmModel) boxWidth() int {
+	return m.viewport.Width + boxChromeWidth
+}
+
+func (m confirmModel) hasPreview() bool {
+	return m.isLongCommand() || strings.TrimSpace(m.body) != ""
+}
+
+func (m confirmModel) previewContent() string {
+	body := colorizeBody(m.body)
+	if !m.isLongCommand() {
+		return body
 	}
-	return content
+
+	command := lipgloss.NewStyle().Width(m.viewport.Width).Render(m.commandLine())
+	return strings.TrimRight(command+"\n\n"+body, "\n")
+}
+
+func (m confirmModel) commandLine() string {
+	command, _, _ := strings.Cut(m.header, "\n")
+	return command
+}
+
+func (m confirmModel) isLongCommand() bool {
+	return lipgloss.Width(m.commandLine()) > m.longCommandWidth()
+}
+
+func (m confirmModel) longCommandWidth() int {
+	return longCommandBoxWidths * m.boxWidth()
+}
+
+func (m confirmModel) shortHeader() string {
+	if !m.isLongCommand() {
+		return m.header
+	}
+
+	command := m.commandLine()
+	letters := []rune(command)
+	keptAtEachEnd := min(len(letters), m.longCommandWidth()) / 3
+	shortened := string(letters[:keptAtEachEnd]) + " … " + string(letters[len(letters)-keptAtEachEnd:])
+	return shortened + strings.TrimPrefix(m.header, command)
 }
 
 func splitPrompt(message string) (header, body, footer string) {

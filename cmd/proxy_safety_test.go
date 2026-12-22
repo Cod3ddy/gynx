@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"syscall"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -60,6 +61,27 @@ func TestExecuteProxy_RecursiveDeleteAlwaysAsks(t *testing.T) {
 			assert.DirExists(t, dir)
 		})
 	}
+}
+
+func TestExecuteProxy_ConfirmedCopyFromPipeKeepsContent(t *testing.T) {
+	promptCount := answerPrompt(t, true)
+	configPath, watchlistPath := writeProxyConfig(t, "timeout_seconds: 5\n")
+
+	dir := t.TempDir()
+	dest := filepath.Join(dir, "dest.txt")
+	require.NoError(t, os.WriteFile(dest, []byte("old\n"), 0o644))
+
+	pipePath := filepath.Join(dir, "pipe")
+	require.NoError(t, syscall.Mkfifo(pipePath, 0o600))
+	go func() { _ = os.WriteFile(pipePath, []byte("important\n"), 0) }()
+
+	err := executeProxy(configPath, watchlistPath, []string{"cp", pipePath, dest})
+	require.NoError(t, err)
+
+	content, err := os.ReadFile(dest)
+	require.NoError(t, err)
+	assert.Equal(t, 1, *promptCount)
+	assert.Equal(t, "important\n", string(content))
 }
 
 func TestExecuteProxy_TimeLimitOnlyAppliesWhenConfigured(t *testing.T) {

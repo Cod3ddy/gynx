@@ -42,7 +42,7 @@ func ruleMatches(command string, args []string, rule watchlist.Rule) bool {
 		return false
 	}
 
-	if len(rule.FlagsContain) > 0 && !containsAnyArg(args, rule.FlagsContain) {
+	if len(rule.FlagsContain) > 0 && !containsAnyFlag(args, rule.FlagsContain) {
 		return false
 	}
 
@@ -51,6 +51,38 @@ func ruleMatches(command string, args []string, rule watchlist.Rule) bool {
 	}
 
 	return true
+}
+
+func containsAnyFlag(args []string, flags []string) bool {
+	for _, arg := range args {
+		for _, flag := range flags {
+			if flagMatches(strings.TrimSpace(arg), strings.TrimSpace(flag)) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func flagMatches(arg, flag string) bool {
+	if arg == flag {
+		return true
+	}
+
+	if !isShortFlagGroup(arg) || !isShortFlagGroup(flag) {
+		return false
+	}
+
+	for _, letter := range flag[1:] {
+		if !strings.ContainsRune(arg[1:], letter) {
+			return false
+		}
+	}
+	return true
+}
+
+func isShortFlagGroup(arg string) bool {
+	return len(arg) > 1 && arg[0] == '-' && arg[1] != '-'
 }
 
 func containsAnyArg(args []string, candidates []string) bool {

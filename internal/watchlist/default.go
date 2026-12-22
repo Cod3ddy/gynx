@@ -4,7 +4,7 @@ package watchlist
 var DefaultRules = []Rule{
 	{
 		Command:      "rm",
-		FlagsContain: []string{"-rf", "-r", "-f"},
+		FlagsContain: []string{"-rf", "-r", "-R", "-f", "--recursive", "--force"},
 		MinArgs:      2,
 		Warning:      "Recursive delete",
 	},

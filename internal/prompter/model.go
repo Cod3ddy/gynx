@@ -123,7 +123,7 @@ func splitPrompt(message string) (header, body, footer string) {
 	for end > 0 && strings.TrimSpace(lines[end-1]) == "" {
 		end--
 	}
-	
+
 	if end > 0 {
 		footer = lines[end-1]
 		lines = lines[:end-1]

@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/cod3ddy/gynx/internal/visibletext"
 	"github.com/pmezard/go-difflib/difflib"
 )
 
@@ -54,8 +55,10 @@ func Build(command string, args []string) Result {
 		return Result{}
 	}
 
+	srcName, destName := visibletext.EscapeLine(src), visibletext.EscapeLine(dest)
+
 	if destInfo.Size() > maxDiffBytes || srcInfo.Size() > maxDiffBytes {
-		return tooLargeResult(src, dest)
+		return tooLargeResult(srcName, destName)
 	}
 
 	destBytes, err := os.ReadFile(dest)
@@ -70,32 +73,32 @@ func Build(command string, args []string) Result {
 	if bytes.Equal(destBytes, srcBytes) {
 		return Result{
 			Applicable: true,
-			Text:       fmt.Sprintf("no differences: %s already matches %s", dest, src),
+			Text:       fmt.Sprintf("no differences: %s already matches %s", destName, srcName),
 		}
 	}
 
 	if isBinary(destBytes) || isBinary(srcBytes) {
 		return Result{
 			Applicable: true,
-			Text:       fmt.Sprintf("this will overwrite %s with %s (binary file, no diff available)", dest, src),
+			Text:       fmt.Sprintf("this will overwrite %s with %s (binary file, no diff available)", destName, srcName),
 		}
 	}
 
 	if countLines(destBytes) > maxDiffLines || countLines(srcBytes) > maxDiffLines {
-		return tooLargeResult(src, dest)
+		return tooLargeResult(srcName, destName)
 	}
 
 	diffText, err := difflib.GetUnifiedDiffString(difflib.UnifiedDiff{
 		A:        difflib.SplitLines(string(destBytes)),
 		B:        difflib.SplitLines(string(srcBytes)),
-		FromFile: dest,
-		ToFile:   src,
+		FromFile: destName,
+		ToFile:   srcName,
 		Context:  3,
 	})
 	if err != nil || diffText == "" {
 		return Result{
 			Applicable: true,
-			Text:       fmt.Sprintf("no differences: %s already matches %s", dest, src),
+			Text:       fmt.Sprintf("no differences: %s already matches %s", destName, srcName),
 		}
 	}
 

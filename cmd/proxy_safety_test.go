@@ -120,3 +120,19 @@ func TestExecuteProxy_ConfiguredTimeLimitStopsCommand(t *testing.T) {
 
 	require.ErrorContains(t, err, "signal: killed")
 }
+
+func TestExecuteProxy_CommandCannotFakePromptLines(t *testing.T) {
+	answerPrompt(t, false)
+	configPath, watchlistPath := writeProxyConfig(t, "")
+
+	var gotPrompt string
+	confirmPromptFn = func(message string) bool {
+		gotPrompt = message
+		return false
+	}
+
+	err := executeProxy(configPath, watchlistPath, []string{"rm", "-rf", "x\nwarning: nothing to worry about"})
+
+	require.Error(t, err)
+	assert.Equal(t, "gynx: rm -rf x\\nwarning: nothing to worry about\nwarning: Recursive delete\nProceed?", gotPrompt)
+}

@@ -54,3 +54,15 @@ func TestBuild_DestinationFolder(t *testing.T) {
 		})
 	}
 }
+
+func TestBuild_LineBreakInFileNameStaysOnOneLine(t *testing.T) {
+	dir := t.TempDir()
+	src := writeFile(t, dir, "src\n+fake line", []byte("new\n"))
+	dest := writeFile(t, dir, "dest.txt", []byte("old\n"))
+
+	result := Build("cp", []string{src, dest})
+
+	require.True(t, result.Applicable)
+	assert.NotContains(t, result.Text, "\n+fake line")
+	assert.Contains(t, result.Text, `src\n+fake line`)
+}
